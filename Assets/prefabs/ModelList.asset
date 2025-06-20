@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f28e0ea696e3334c9007c98cf8d7fc6, type: 3}
+  m_Name: ModelList
+  m_EditorClassIdentifier: 
+  entries:
+  - key: bed
+    value: {fileID: 3947218345509346498, guid: d43a7e7be8d08ec4c9c0529d77267257, type: 3}
+  - key: bedside_table
+    value: {fileID: 3770915238474121022, guid: 84045fa4e8bdb24408ea8dd2406e37cb, type: 3}
+  - key: closet
+    value: {fileID: 2496413465206177879, guid: 47c449b7f4372584e94c4b1cb91571ef, type: 3}

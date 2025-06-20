@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 827fc983697fd764194d2e6e8d8869e4, type: 3}
+  m_Name: houseData
+  m_EditorClassIdentifier: 
+  rooms:
+  - floorMaterial: {fileID: 0}
+    wallMaterial: {fileID: 0}
+    name: quarto
+    floor:
+    - x: 0
+      y: 0
+      w: 4
+      h: 3
+    furniture:
+    - name: bed
+      x: 0
+      y: 0.7
+      w: 1.4
+      h: 1.88
+      z: 0.48
+      r: 90
+      offset: 0
+    - name: bedside_table
+      x: 0
+      y: 1.8
+      w: 0.8
+      h: 0.6
+      z: 0.8
+      r: 90
+      offset: 0
+    - name: closet
+      x: 1.5
+      y: 3
+      w: 2
+      h: 2
+      z: 0.5
+      r: 180
+      offset: 0
+    doors:
+    - name: porta
+      isHorizontal: 1
+      x: 3
+      y: 3
+      width: 0.85
+      height: 2
+      prefab: {fileID: 768156859974106672, guid: de47a222905d6cf41a86af15e1378c34,
+        type: 3}
+  wallHeight: 2.7
+  defaultFloorMaterial: {fileID: 2100000, guid: faf8ec19c32b8164aadd07b7071a3a27,
+    type: 2}
+  defaultWallMaterial: {fileID: 2100000, guid: 45cecc9b26bd3c74fa25524691da4ec6, type: 2}
+  modelList: {fileID: 11400000, guid: 1a7530e9163d18f40af1104eae9e587a, type: 2}

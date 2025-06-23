@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   model: {fileID: 5972710589203852075}
   go: {fileID: 2904320653603925506}
-  combine: 0
+  combine: 1
 --- !u!1001 &821340778844746681
 PrefabInstance:
   m_ObjectHideFlags: 0

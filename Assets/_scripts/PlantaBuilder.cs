@@ -114,45 +114,17 @@ public class PlantaBuilder : MonoBehaviour
                     furnGO.name = string.IsNullOrEmpty(furn.name) ? "Furniture" : furn.name;
                     furnGO.transform.parent = comodoGO.transform;
 
-                    // Interpretação dos campos de Furniture:
-                    // - furn.x, furn.y: coordenada do canto inferior-esquerdo no plano XZ
-                    // - furn.w: dimensão em X, furn.h: dimensão em Z
-                    // - furn.z: altura do móvel em Y
-                    // - furn.r: rotação em graus ao redor de Y (opcional)
-                    // Ajuste conforme seu significado real, aqui assumido assim.
-
-                    // Posição: centro do móvel em XZ: x + w/2, y + h/2
                     float posX = furn.x;
                     float posZ = furn.y;
-                    // Altura (Y): posicionar para que a base fique no chão: centerY = height/2
-                    float heightF = furn.z > 0f ? furn.z : data.defaultWallMaterial != null ? data.defaultFloorMaterial?.GetInstanceID() >= 0 ? data.wallHeight * 0f : data.wallHeight * 0f : 1f;
-                    // Em vez dessa expressão confusa, se quiser default, use:
-                    heightF = furn.z > 0f ? furn.z : data.defaultWallMaterial != null ? data.wallHeight * 0.5f : 1f;
-                    // Mas o ideal: se furn.z <= 0, use data.defaultFurnitureHeight. Como FloorplanObject não tem defaultFurnitureHeight, você pode definir uma constante ou adicionar o campo.
-                    // Exemplo:
-                    // float defaultFurnitureHeight = 1f;
-                    // float heightF = furn.z > 0f ? furn.z : defaultFurnitureHeight;
-                    // Para clareza, vou usar defaultFurnitureHeight fixo:
-                    float defaultFurnitureHeight = 1f;
-                    heightF = furn.z > 0f ? furn.z : defaultFurnitureHeight;
-
                     float posY = furn.offset;
 
                     furnGO.transform.localPosition = new Vector3(posX, posY, posZ);
 
                     Rescale3DObject rs = furnGO.GetComponent<Rescale3DObject>();
-                    // Escala: largura em X, altura em Y, profundidade em Z
-                    if(rs == null)
-                    {
-                        
-                        
-                        furnGO.transform.localScale = new Vector3(furn.w > 0f ? furn.w : 1f, heightF, furn.h > 0f ? furn.h : 1f);
-                    } else
-                    {
-                        
-                        furnGO.transform.localScale = new Vector3(1, 1, 1);
-                        rs.FitSize(new Vector3(furn.w, furn.z,furn.h));
-                    }
+         
+  
+                    rs.FitSize(new Vector3(furn.w, furn.z,furn.h));
+            
 
                     // Rotação em Y, se fornecido
                     if (furn.r != 0f)
@@ -322,11 +294,11 @@ public class PlantaBuilder : MonoBehaviour
         doorGO.transform.localPosition = pos;
         doorGO.transform.localRotation = rot;
 
-        float scaleX = door.height; 
-        float scaleY = door.width;
-        float scaleZ = doorThickness;
-        doorGO.transform.localScale = new Vector3( 1, 1, 1);
-        doorGO.GetComponent<Rescale3DObject>().FitSize(new Vector3(scaleZ*0.25f, scaleY, scaleX));
+        float scaleX = door.z; 
+        float scaleY = door.height;
+        float scaleZ = door.height;
+
+        doorGO.GetComponent<Rescale3DObject>().FitSize(new Vector3(scaleX, scaleY, scaleZ));
     }
 
     /// <summary>

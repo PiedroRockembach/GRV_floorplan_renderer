@@ -21,7 +21,8 @@ public class FloorplanObject : ScriptableObject
         public string name;
         public bool isHorizontal;
         public float x;       // se isHorizontal: posição X inicial; se vertical: X fixa
-        public float y;       // se isHorizontal: Y fixa; se vertical: Y inicial
+        public float y;
+        public float z;// se isHorizontal: Y fixa; se vertical: Y inicial
         public float width;   // largura da porta no plano (eixo X se horizontal, eixo Z se vertical via y+width)
         public float height;  // altura da porta em Y
         public GameObject prefab; // prefab de porta a instanciar

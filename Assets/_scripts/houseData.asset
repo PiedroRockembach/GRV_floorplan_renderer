@@ -27,7 +27,7 @@ MonoBehaviour:
       y: 0.7
       w: 1.4
       h: 1.88
-      z: 0.48
+      z: 1
       r: 90
       offset: 0
     - name: bedside_table
@@ -41,9 +41,9 @@ MonoBehaviour:
     - name: closet
       x: 1.5
       y: 3
-      w: 2
-      h: 2
-      z: 0.5
+      w: 3
+      h: 0.5
+      z: 2
       r: 180
       offset: 0
     doors:
@@ -51,6 +51,7 @@ MonoBehaviour:
       isHorizontal: 1
       x: 3
       y: 3
+      z: 0.1
       width: 0.85
       height: 2
       prefab: {fileID: 768156859974106672, guid: de47a222905d6cf41a86af15e1378c34,

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static FloorplanObject;
 
 public class Rescale3DObject : MonoBehaviour
 {
@@ -22,7 +23,7 @@ public class Rescale3DObject : MonoBehaviour
         } 
         return bounds.size;
     }
-    public void FitSize(Vector3 targetSize) {
+    public void FitSize(Vector3 targetSize, float r) {
         
         if (go == null) {
             return;
@@ -35,7 +36,7 @@ public class Rescale3DObject : MonoBehaviour
         scale.x =  targetSize.x / currentSize.x;
         scale.y =   targetSize.y / currentSize.y;
         scale.z =   targetSize.z / currentSize.z;
-        go.transform.localScale = new Vector3(1,1,1);
+        transform.localScale = new Vector3(1,1,1);
 
         Vector3 newScale = new Vector3(
             go.transform.localScale.x * scale.x,
@@ -44,8 +45,8 @@ public class Rescale3DObject : MonoBehaviour
         );
 
 
-        go.transform.localScale = newScale;
-
+        transform.localScale = newScale;
+        transform.localRotation = Quaternion.Euler(0f, r, 0f);
         Debug.Log(gameObject.name);
         Debug.Log("new scale");
         Debug.Log(newScale);

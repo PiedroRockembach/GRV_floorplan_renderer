@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using static FloorplanObject;
 
 public class PlantaBuilder : MonoBehaviour
 {
@@ -121,16 +122,17 @@ public class PlantaBuilder : MonoBehaviour
                     furnGO.transform.localPosition = new Vector3(posX, posY, posZ);
 
                     Rescale3DObject rs = furnGO.GetComponent<Rescale3DObject>();
-         
+                    if(rs == null)
+                    {
+                        furnGO.transform.localScale = new Vector3(furn.h, furn.z, furn.w);
+                    }else
+                    {
+
+                        rs.FitSize(new Vector3(furn.w, furn.z,furn.h), furn.r);
+                    }
   
-                    rs.FitSize(new Vector3(furn.w, furn.z,furn.h));
             
 
-                    // Rotação em Y, se fornecido
-                    if (furn.r != 0f)
-                    {
-                        furnGO.transform.localRotation = Quaternion.Euler(0f, furn.r, 0f);
-                    }
 
                 }
             }
@@ -164,7 +166,7 @@ public class PlantaBuilder : MonoBehaviour
         {
             if (door == null) continue;
 
-            bool horiz = door.isHorizontal;
+            bool horiz = door.r ==0;
             float coord, doorStart, doorEnd;
             if (horiz)
             {
@@ -246,15 +248,12 @@ public class PlantaBuilder : MonoBehaviour
                             thickness: defaultThickness
                         );
                     }
-                    // Note: não adicionamos o segmento original, pois foi recortado
                 }
             }
 
-            // Substitui walls pela lista reconstruída após esta porta
+        
             walls.Clear();
             walls.AddRange(updatedWalls);
-            // Agora os segmentos resultantes já não têm o trecho do vão desta porta.
-            // Se houver outra porta, ela será processada com base nesta lista atualizada.
         }
     }
 
@@ -272,33 +271,25 @@ public class PlantaBuilder : MonoBehaviour
 
         Vector3 pos;
         Quaternion rot;
-        if (!door.isHorizontal)
+        if (door.r == 0)
         {
-            float centerX = door.x; 
-            float centerZ = door.y + door.width / 2; 
-            float posY = 0;
-            pos = new Vector3(centerX, posY, centerZ);
-            rot = Quaternion.identity;
-        }
-        else
+            pos = new Vector3(door.x + door.width/2, 0f, door.y);
+        } else
         {
-            float centerX = door.x + door.width /2;
-            float centerZ = door.y;
-            float posY = 0;
-            pos = new Vector3(centerX, posY, centerZ);
-            rot = Quaternion.Euler(0f, 90f, 0f);
+            pos = new Vector3(door.x, 0f, door.y + door.width /2);
         }
+        
 
         GameObject doorGO = Instantiate(door.prefab);
         doorGO.name = string.IsNullOrEmpty(door.name) ? "Door" : door.name;
         doorGO.transform.localPosition = pos;
-        doorGO.transform.localRotation = rot;
+        
 
-        float scaleX = door.z; 
+        float scaleX = door.width; 
         float scaleY = door.height;
-        float scaleZ = door.height;
-
-        doorGO.GetComponent<Rescale3DObject>().FitSize(new Vector3(scaleX, scaleY, scaleZ));
+        float scaleZ = DEFAULT_WALL_THICKNESS / 2;
+        
+        doorGO.GetComponent<Rescale3DObject>().FitSize(new Vector3(scaleX, scaleY, scaleZ), door.r);
     }
 
     /// <summary>

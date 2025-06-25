@@ -45,9 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18a2babcd6df6dd45b09bc33d5398f70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  model: {fileID: 7303940143603553732}
   go: {fileID: 5728151767071907215}
-  combine: 1
 --- !u!1001 &3947218346869988808
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -88,7 +86,7 @@ PrefabInstance:
     - target: {fileID: -3910990755373119420, guid: dacfa2af01536ee42bf9cba7da209bf0,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1
+      value: 1.031
       objectReference: {fileID: 0}
     - target: {fileID: -3910990755373119420, guid: dacfa2af01536ee42bf9cba7da209bf0,
         type: 3}
@@ -136,12 +134,6 @@ PrefabInstance:
 --- !u!1 &5728151767071907215 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8771091787928289351, guid: dacfa2af01536ee42bf9cba7da209bf0,
-    type: 3}
-  m_PrefabInstance: {fileID: 3947218346869988808}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &7303940143603553732 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: -3198794951607220212, guid: dacfa2af01536ee42bf9cba7da209bf0,
     type: 3}
   m_PrefabInstance: {fileID: 3947218346869988808}
   m_PrefabAsset: {fileID: 0}

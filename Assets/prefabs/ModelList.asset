@@ -19,3 +19,11 @@ MonoBehaviour:
     value: {fileID: 3770915238474121022, guid: 84045fa4e8bdb24408ea8dd2406e37cb, type: 3}
   - key: closet
     value: {fileID: 2496413465206177879, guid: 47c449b7f4372584e94c4b1cb91571ef, type: 3}
+  - key: abajour
+    value: {fileID: 3915116045532435236, guid: b289d9fbc3309654aa5e5f5373f891c6, type: 3}
+  - key: lamp
+    value: {fileID: 3915116045532435236, guid: b289d9fbc3309654aa5e5f5373f891c6, type: 3}
+  - key: singleBed
+    value: {fileID: 8102673391290823112, guid: ec827e860f05ac3489b382a47a9ebe06, type: 3}
+  - key: desk
+    value: {fileID: 3753765588613059915, guid: ec0d295cc766aac4c93480bd354cf3f4, type: 3}

@@ -23,7 +23,8 @@ public class FloorplanObject : ScriptableObject
         public float y;
         public float r;
         public float width;   
-        public float height;  
+        public float height;
+        public float offset;
         public GameObject prefab; 
     }
     [System.Serializable]

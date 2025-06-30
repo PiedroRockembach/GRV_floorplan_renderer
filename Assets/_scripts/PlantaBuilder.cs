@@ -235,7 +235,7 @@ public class PlantaBuilder : MonoBehaviour
                     // Se porta não ocupa toda a altura, instanciar trecho superior de parede
                     if (door.height < wallHeight)
                     {
-                        float upperHeight = wallHeight - door.height;
+                        float upperHeight = wallHeight - door.offset - door.height ;
                         // Cria segmento igual ao vão no plano, mas só para a parte superior
                         var upperSeg = new WallSegment(horiz, coord, doorStart, doorEnd);
                         CreateWallGameObject(
@@ -243,8 +243,22 @@ public class PlantaBuilder : MonoBehaviour
                             upperSeg,
                             room,
                             data,
-                            yOffset: door.height,
+                            yOffset: door.height + door.offset,
                             height: upperHeight,
+                            thickness: defaultThickness
+                        );
+                    }
+                    if(door.offset > 0)
+                    {
+                        
+                        var lowerSegment = new WallSegment(horiz, coord, doorStart, doorEnd);
+                        CreateWallGameObject(
+                            comodoGO,
+                            lowerSegment,
+                            room,
+                            data,
+                            yOffset:0f,
+                            height: door.offset,
                             thickness: defaultThickness
                         );
                     }
@@ -273,10 +287,10 @@ public class PlantaBuilder : MonoBehaviour
         Quaternion rot;
         if (door.r == 0)
         {
-            pos = new Vector3(door.x + door.width/2, 0f, door.y);
+            pos = new Vector3(door.x + door.width/2, door.offset, door.y);
         } else
         {
-            pos = new Vector3(door.x, 0f, door.y + door.width /2);
+            pos = new Vector3(door.x, door.offset, door.y + door.width /2);
         }
         
 

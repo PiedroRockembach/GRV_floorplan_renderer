@@ -15,6 +15,7 @@ public class ModelList : ScriptableObject
     // Dicionário construído em OnEnable para buscas rápidas
     private Dictionary<string, GameObject> lookup;
 
+    public List<GameObjectEntry> GetEntries() { return entries; }
     private void OnEnable()
     {
         // (Re)constrói o dicionário

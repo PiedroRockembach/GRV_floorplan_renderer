@@ -23,15 +23,27 @@ public class Rescale3DObject : MonoBehaviour
         } 
         return bounds.size;
     }
+    public void FitBoxSize(float targetSize) {
+        if (go == null)
+        {
+            return;
+        }
+        transform.localScale = new Vector3(targetSize, targetSize, targetSize);
+        Vector3 currentSize = getBoundSize();
+        float[] values = { currentSize.x, currentSize.y, currentSize.z };
+        float lagestSide = Mathf.Max(values);
+        float newSize = targetSize * targetSize / lagestSide;
+        transform.localScale = new Vector3(newSize, newSize, newSize);
+        
+
+    }
+
     public void FitSize(Vector3 targetSize, float r) {
         
         if (go == null) {
             return;
         }
         Vector3 currentSize = getBoundSize();
-        Debug.Log(gameObject.name);
-        Debug.Log("bounds");
-        Debug.Log(currentSize);
         Vector3 scale = new Vector3();
         scale.x =  targetSize.x / currentSize.x;
         scale.y =   targetSize.y / currentSize.y;
@@ -47,8 +59,6 @@ public class Rescale3DObject : MonoBehaviour
 
         transform.localScale = newScale;
         transform.localRotation = Quaternion.Euler(0f, r, 0f);
-        Debug.Log(gameObject.name);
-        Debug.Log("new scale");
-        Debug.Log(newScale);
+
     }
 }

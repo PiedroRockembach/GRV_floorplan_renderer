@@ -1,10 +1,15 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class FloorplanManager : MonoBehaviour
+public class FloorplanManager : Singleton
 {
-   private List<FloorplanObject.Furniture> furnitures = new();
+    public static Action<GameObject> ChangeSelectedCanvasObject;
+    
+    public GameObject SelectedCanvasObject;
+
+    private List<FloorplanObject.Furniture> furnitures = new();
     private string roomName = "Room";
     private float roomHeight;
     private float roomWidth;

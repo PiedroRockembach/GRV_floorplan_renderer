@@ -2,25 +2,62 @@
 using System.Collections.Generic;
 using System.Linq;
 using static FloorplanObject;
+using Newtonsoft.Json;
+using UnityEngine.UI;
+using System.IO;
 
 public class PlantaBuilder : MonoBehaviour
 {
     [SerializeField]
     private FloorplanObject data;
-
+    [SerializeField]
     // Espessura padrão de parede (profundidade no eixo perpendicular). Ajuste aqui ou exponha em FloorplanObject.
     private const float DEFAULT_WALL_THICKNESS = 0.1f;
 
-    private void Start()
+    void Start()
     {
-        if (data == null)
+        string path = Path.Combine(Application.streamingAssetsPath, "room_data_file.json");
+        
+        if (!File.Exists(path))
         {
-            Debug.LogError("FloorplanObject (data) não atribuído em PlantaBuilder.");
+            Debug.LogError("JSON não encontrado em StreamingAssets!");
             return;
         }
-        BuildRooms(data);
-    }
+        string json = File.ReadAllText(path);
+        FloorplanObject.RoomFromJson newdata = JsonConvert.DeserializeObject<FloorplanObject.RoomFromJson>(json);
 
+        FloorplanObject.Room room = new();
+        room.name = "Novo Quarto";
+        FloorplanObject.FloorArea floor = new();
+        floor.x = 0;
+        floor.y = 0;
+        floor.w = newdata.width;
+        floor.h = newdata.height;
+
+        room.floor.Add(floor);
+        foreach (var obj in newdata.objects)
+        {
+            FloorplanObject.Furniture furn = new();
+            furn.name = obj.name;
+            furn.x = obj.x;
+            furn.y = obj.y;
+            furn.w = newdata.width;
+            furn.h = newdata.height;
+            furn.z = obj.z;
+            furn.offset = obj.offset;
+            furn.r = obj.r;
+            room.furniture = new List<Furniture>();
+            Debug.Log(room.furniture);
+            room.furniture.Add(furn);
+
+        }
+        FloorplanObject fromJson = new FloorplanObject();
+        fromJson.defaultWallMaterial = data.defaultWallMaterial;
+        fromJson.defaultFloorMaterial = data.defaultFloorMaterial;
+        fromJson.rooms.Add(room);
+        fromJson.modelList = data.modelList;
+        BuildRooms(fromJson);
+    }
     private void BuildRooms(FloorplanObject data)
     {
         foreach (var room in data.rooms)

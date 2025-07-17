@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: houseData
   m_EditorClassIdentifier: 
   rooms:
-  - floorMaterial: {fileID: 0}
-    wallMaterial: {fileID: 0}
+  - floorMaterial: {fileID: 2100000, guid: faf8ec19c32b8164aadd07b7071a3a27, type: 2}
+    wallMaterial: {fileID: 2100000, guid: 45cecc9b26bd3c74fa25524691da4ec6, type: 2}
     name: quarto
     floor:
     - x: 0

@@ -27,3 +27,5 @@ MonoBehaviour:
     value: {fileID: 8102673391290823112, guid: ec827e860f05ac3489b382a47a9ebe06, type: 3}
   - key: desk
     value: {fileID: 3753765588613059915, guid: ec0d295cc766aac4c93480bd354cf3f4, type: 3}
+  - key: SingleDoor
+    value: {fileID: 768156859974106672, guid: de47a222905d6cf41a86af15e1378c34, type: 3}

@@ -9,11 +9,12 @@ using System.IO;
 public class PlantaBuilder : MonoBehaviour
 {
     [SerializeField]
-    private FloorplanObject data;
+    private FloorplanObject _staticData;
     [SerializeField]
     // Espessura padrão de parede (profundidade no eixo perpendicular). Ajuste aqui ou exponha em FloorplanObject.
     private const float DEFAULT_WALL_THICKNESS = 0.1f;
-
+    [SerializeField]
+    private ModelList modelList;
     void Start()
     {
         string path = Path.Combine(Application.streamingAssetsPath, "room_data_file.json");
@@ -24,38 +25,57 @@ public class PlantaBuilder : MonoBehaviour
             return;
         }
         string json = File.ReadAllText(path);
-        FloorplanObject.RoomFromJson newdata = JsonConvert.DeserializeObject<FloorplanObject.RoomFromJson>(json);
+        RoomFromJson newdata = JsonConvert.DeserializeObject<RoomFromJson>(json);
 
-        FloorplanObject.Room room = new();
+        Room room = new();
         room.name = "Novo Quarto";
-        FloorplanObject.FloorArea floor = new();
+        FloorArea floor = new();
         floor.x = 0;
         floor.y = 0;
         floor.w = newdata.width;
         floor.h = newdata.height;
 
         room.floor.Add(floor);
+        
         foreach (var obj in newdata.objects)
         {
-            FloorplanObject.Furniture furn = new();
-            furn.name = obj.name;
-            furn.x = obj.x;
-            furn.y = obj.y;
-            furn.w = newdata.width;
-            furn.h = newdata.height;
-            furn.z = obj.z;
-            furn.offset = obj.offset;
-            furn.r = obj.r;
-            room.furniture = new List<Furniture>();
-            Debug.Log(room.furniture);
-            room.furniture.Add(furn);
+
+            if (obj.name == "door")
+            {
+                Door door = new();
+                door.name = obj.name;
+                door.x = obj.r == 0 ? obj.x - (door.width / 2): obj.x;
+                door.y = obj.r == 0 ? obj.y - (door.height / 2) : obj.y; ;
+                door.r = obj.r;
+                door.width = obj.w;
+                door.height = obj.z;
+                
+                door.offset = (DEFAULT_WALL_THICKNESS / 2);
+                door.prefab = modelList.Get("SingleDoor");
+                room.doors.Add(door);
+            }
+            else {
+                Furniture furn = new();
+                furn.name = obj.name;
+                furn.x = obj.x;
+                furn.y = obj.y;
+                furn.r = obj.r;
+                furn.w = obj.w;
+                furn.h = obj.h;
+                furn.z = obj.z;
+                furn.offset = obj.offset + (DEFAULT_WALL_THICKNESS / 2);
+                Debug.Log("largura cama: " + furn.w);
+                room.furniture.Add(furn);
+            }
+          
 
         }
         FloorplanObject fromJson = new FloorplanObject();
-        fromJson.defaultWallMaterial = data.defaultWallMaterial;
-        fromJson.defaultFloorMaterial = data.defaultFloorMaterial;
+        fromJson.defaultWallMaterial = _staticData.defaultWallMaterial;
+        fromJson.defaultFloorMaterial = _staticData.defaultFloorMaterial;
         fromJson.rooms.Add(room);
-        fromJson.modelList = data.modelList;
+        fromJson.modelList = modelList;
+        fromJson.wallHeight = 2.7f;
         BuildRooms(fromJson);
     }
     private void BuildRooms(FloorplanObject data)

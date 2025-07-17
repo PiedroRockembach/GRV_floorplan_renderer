@@ -3,7 +3,8 @@ from tkinter import simpledialog, messagebox, filedialog, colorchooser
 import math
 import json
 import os
-EXPORT_PATH = os.path.join(os.path.dirname(__file__), "room_data_file.json")
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+EXPORT_PATH = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "StreamingAssets", "room_data_file.json"))
 class FurnitureGrid:
     def __init__(self, master, largura_cm, comprimento_cm, cell_size=40, cell_cm=10):
         self.master = master
@@ -17,14 +18,16 @@ class FurnitureGrid:
         self.objects = []
 
         self.tipo_var = tk.StringVar()
-        self.tipo_var.set("cama")
-        self.tipos = ["cama de solteiro", "bidê", "luminária", "armário", "porta"]
+        self.tipo_var.set("cama de solteiro")
+        self.tipos = ["cama de solteiro", "cama de casal","bidê", "luminária", "armário", "porta"]
         self.traducoes = {
-            "cama de solteiro": "bed",
-            "bidê":"badside_table",
+            "cama de solteiro": "singleBed",
+            "cama de casal": "bed",
+            "bidê":"bedside_table",
             "armário": "closet",
             "luminária": "abajour",
-            "bancada": "desk"
+            "bancada": "desk",
+            "porta": "door",
         }
         self.cor_atual = "#90ee90"
 
@@ -105,12 +108,16 @@ class FurnitureGrid:
 
     def calculate_offset(self, c0, r0, width, height):
         max_offset = 0
+        
         for i in range(r0, r0 + height):
             for j in range(c0, c0 + width):
                 cell_top = 0
+                
                 for obj in self.objects:
                     if (i >= obj["y"] and i < obj["y"]+obj["h"] and
                         j >= obj["x"] and j < obj["x"]+obj["w"]):
+                        print("pos", i, j)
+                        print("obj: ", obj["name"])
                         cell_top = max(cell_top, obj.get("offset", 0) + obj["altura"])
                 if cell_top > max_offset:
                     max_offset = cell_top
@@ -125,7 +132,6 @@ class FurnitureGrid:
         r0, r1 = min(row1, row2), max(row1, row2)
         c0, c1 = min(col1, col2), max(col1, col2)
         width, height = c1 - c0 + 1, r1 - r0 + 1
-
         if width <= 0 or height <= 0:
             self.rect_start = None
             if self.temp_rect:
@@ -143,7 +149,7 @@ class FurnitureGrid:
             return
 
         # Pergunta altura
-        altura = simpledialog.askfloat("Altura do objeto", f"Qual a altura do objeto '{self.tipo_var.get()}'?", minvalue=0.01, initialvalue=0.5)
+        altura = simpledialog.askfloat("Altura do objeto", f"Qual a altura do objeto '{self.tipo_var.get()}'? (cm)", minvalue=0.01, initialvalue=50)
         if altura is None:
             self.rect_start = None
             if self.temp_rect:
@@ -157,15 +163,14 @@ class FurnitureGrid:
         x2, y2 = (c1+1)*self.cell_size, (r1+1)*self.cell_size
         rect_id = self.canvas.create_rectangle(x1, y1, x2, y2, fill=self.cor_atual, outline='green', width=2)
         label_id = self.canvas.create_text((x1+x2)//2, (y1+y2)//2, text=self.tipo_var.get())
-
         obj = {
             "name": self.tipo_var.get(),
             "x": c0,
             "y": r0,
-            "w": width/10,
-            "h": height/10,
+            "w": width ,
+            "h": height,
             "cor": self.cor_atual,
-            "r": 0 if self.orient_var.get() == "horizontal" else 90,
+            "r": 90 if self.orient_var.get() == "horizontal" else 180,
             "altura": altura,
             "offset": offset,
             "rect_id": rect_id,
@@ -184,7 +189,7 @@ class FurnitureGrid:
         self.rect_start = None
 
     def remover_movel(self, obj):
-        if messagebox.askyesno("Remover objeto", f"Remover '{obj['tipo']}'?"):
+        if messagebox.askyesno("Remover objeto", f"Remover '{obj['name']}'?"):
             self.canvas.delete(obj["rect_id"])
             self.canvas.delete(obj["label_id"])
             self.objects.remove(obj)
@@ -197,15 +202,24 @@ class FurnitureGrid:
 
     def exportar(self):
         export_data = {
-            "height": self.largura_cm / 10,
-            "width": self.comprimento_cm / 10,
+            "height": self.rows/10,
+            "width": self.cols / 10,
             "objects":[
-            {k: obj[k] for k in ("tipo", "x", "y", "w", "h", "orientacao", "altura", "offset")}
+            {
+                "name": self.traducoes.get(obj["name"]), 
+                "x": obj["x"] / 10 if obj["r"] == 90 else (obj["x"] + (obj["w"] /2)) /10 , 
+                "y": ((self.rows - obj["y"]) - (obj["h"] /2)) /10 if obj["r"] == 90 else (self.rows - obj["y"]) /10, 
+                "w": (obj["h"] if obj["r"] == 90  else obj["w"]) /10, 
+                "h": (obj["w"] if obj["r"] == 90  else obj["h"]) /10, 
+                "z": obj["altura"] / 100, 
+                "offset": obj["offset"] / 100,
+                "r": obj["r"], 
+            }
             for obj in self.objects
             ]
         }
         try:
-            EXPORT_PATH = os.path.join(os.path.dirname(__file__), "room_data_file.json")
+         
             with open(EXPORT_PATH, "w") as f:
                 json.dump(export_data, f, indent=4)
             messagebox.showinfo("Exportar", f"Exportado para {EXPORT_PATH}")
@@ -215,14 +229,14 @@ class FurnitureGrid:
 if __name__ == "__main__":
     root = tk.Tk()
     root.withdraw()
-    largura_cm = simpledialog.askfloat("Tamanho do cômodo", "Largura do cômodo (cm):", minvalue=10.0, initialvalue=300.0)
-    comprimento_cm = simpledialog.askfloat("Tamanho do cômodo", "Comprimento do cômodo (cm):", minvalue=10.0, initialvalue=400.0)
+    largura_cm = simpledialog.askfloat("Tamanho do cômodo", "Largura do cômodo (cm):", minvalue=10.0, initialvalue=500.0)
+    comprimento_cm = simpledialog.askfloat("Tamanho do cômodo", "Comprimento do cômodo (cm):", minvalue=10.0, initialvalue=300.0)
     root.deiconify()
     if not largura_cm:
-        largura_cm = 300.0
+        largura_cm = 400.0
     if not comprimento_cm:
-        comprimento_cm = 400.0
+        comprimento_cm = 300.0
 
     root.title("Grid de Móveis")
-    app = FurnitureGrid(root, largura_cm, comprimento_cm, cell_size=40, cell_cm=10)
+    app = FurnitureGrid(root, largura_cm, comprimento_cm, cell_size=20, cell_cm=10)
     root.mainloop()

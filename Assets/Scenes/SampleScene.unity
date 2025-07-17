@@ -3713,7 +3713,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c6fb6304cebc9d489f6c01768699cf0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  data: {fileID: 11400000, guid: 927878b24fd5ddb478ecf49b270dce33, type: 2}
+  _staticData: {fileID: 11400000, guid: 927878b24fd5ddb478ecf49b270dce33, type: 2}
+  modelList: {fileID: 11400000, guid: 1a7530e9163d18f40af1104eae9e587a, type: 2}
 --- !u!1 &1642750566
 GameObject:
   m_ObjectHideFlags: 0

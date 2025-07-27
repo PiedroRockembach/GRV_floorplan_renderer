@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 public class FloorplanManager : Singleton
@@ -21,6 +22,18 @@ public class FloorplanManager : Singleton
         furnitures.Add(f);
     }
 
+    public void CreateFloorplan()
+    {
+        string execPath = Path.Combine(Application.dataPath, "_scripts", "UI", "interface.py");
+        var startInfo = new System.Diagnostics.ProcessStartInfo();
+        startInfo.FileName = "python";
+        startInfo.Arguments = execPath;
+        startInfo.UseShellExecute = false;
+        using (var process = System.Diagnostics.Process.Start(startInfo))
+        {
+            process.WaitForExit();
+        }
+    }
     public bool UpdateFurniture(FloorplanObject.Furniture prev, FloorplanObject.Furniture f)
     {
         foreach (FloorplanObject.Furniture furn in furnitures)

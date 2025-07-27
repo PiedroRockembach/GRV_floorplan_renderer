@@ -8,7 +8,7 @@ public class Rescale3DObject : MonoBehaviour
 {
     public GameObject go;
 
-    Vector3 getBoundSize()
+    public Vector3 GetBoundSize()
     {
         Bounds bounds = new Bounds(go.transform.position, Vector3.zero);
         Renderer[] meshRenderes = go.GetComponentsInChildren<Renderer>(true)
@@ -29,7 +29,7 @@ public class Rescale3DObject : MonoBehaviour
             return;
         }
         transform.localScale = new Vector3(targetSize, targetSize, targetSize);
-        Vector3 currentSize = getBoundSize();
+        Vector3 currentSize = GetBoundSize();
         float[] values = { currentSize.x, currentSize.y, currentSize.z };
         float lagestSide = Mathf.Max(values);
         float newSize = targetSize * targetSize / lagestSide;
@@ -43,7 +43,7 @@ public class Rescale3DObject : MonoBehaviour
         if (go == null) {
             return;
         }
-        Vector3 currentSize = getBoundSize();
+        Vector3 currentSize = GetBoundSize();
         Vector3 scale = new Vector3();
         scale.x =  targetSize.x / currentSize.x;
         scale.y =   targetSize.y / currentSize.y;

@@ -48,7 +48,7 @@ class FurnitureGrid:
         self.orient_menu.pack(side=tk.LEFT)
 
         tk.Button(top_frame, text="Escolher Cor", command=self.escolher_cor).pack(side=tk.LEFT)
-        tk.Button(top_frame, text="Exportar", command=self.exportar).pack(side=tk.LEFT)
+        tk.Button(top_frame, text="Concluir", command=self.exportar).pack(side=tk.LEFT)
 
         desc = f"Largura: {largura_cm}cm  Comprimento: {comprimento_cm}cm  ({self.cols}x{self.rows} células, cada célula = {cell_cm}cm)"
         tk.Label(master, text=desc, fg="gray").pack()
@@ -223,6 +223,7 @@ class FurnitureGrid:
             with open(EXPORT_PATH, "w") as f:
                 json.dump(export_data, f, indent=4)
             messagebox.showinfo("Exportar", f"Exportado para {EXPORT_PATH}")
+            root.quit()
         except Exception as e:
             messagebox.showerror("Erro", f"Não foi possível exportar:\n{e}")
 

@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using static FloorplanObject;
 using Newtonsoft.Json;
-using UnityEngine.UI;
 using System.IO;
 
-public class PlantaBuilder : MonoBehaviour
+public class FloorplanBuilder : MonoBehaviour
 {
     [SerializeField]
     private FloorplanObject _staticData;
@@ -15,8 +14,9 @@ public class PlantaBuilder : MonoBehaviour
     private const float DEFAULT_WALL_THICKNESS = 0.1f;
     [SerializeField]
     private ModelList modelList;
-    void Start()
+    public void CreateRoom()
     {
+        
         string path = Path.Combine(Application.streamingAssetsPath, "room_data_file.json");
         
         if (!File.Exists(path))
@@ -36,23 +36,24 @@ public class PlantaBuilder : MonoBehaviour
         floor.h = newdata.height;
 
         room.floor.Add(floor);
-        
+
         foreach (var obj in newdata.objects)
-        {
+
 
             if (obj.name == "door")
             {
                 Door door = new();
                 door.name = obj.name;
-                door.x = obj.r == 0 ? obj.x - (door.width / 2): obj.x;
-                door.y = obj.r == 0 ? obj.y - (door.height / 2) : obj.y; ;
+                door.x = obj.r == 0 ? obj.x - (obj.w / 2): obj.x;
+                door.y = obj.r == 0 ? obj.y : obj.y - (obj.h / 2);
                 door.r = obj.r;
                 door.width = obj.w;
                 door.height = obj.z;
                 
-                door.offset = (DEFAULT_WALL_THICKNESS / 2);
+                door.offset = DEFAULT_WALL_THICKNESS / 2;
                 door.prefab = modelList.Get("SingleDoor");
                 room.doors.Add(door);
+            
             }
             else {
                 Furniture furn = new();
@@ -69,7 +70,7 @@ public class PlantaBuilder : MonoBehaviour
             }
           
 
-        }
+        
         FloorplanObject fromJson = new FloorplanObject();
         fromJson.defaultWallMaterial = _staticData.defaultWallMaterial;
         fromJson.defaultFloorMaterial = _staticData.defaultFloorMaterial;
@@ -78,6 +79,7 @@ public class PlantaBuilder : MonoBehaviour
         fromJson.wallHeight = 2.7f;
         BuildRooms(fromJson);
     }
+    
     private void BuildRooms(FloorplanObject data)
     {
         foreach (var room in data.rooms)

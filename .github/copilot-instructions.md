@@ -1,5 +1,5 @@
 <!-- UNITY CODE ASSIST INSTRUCTIONS START -->
-- Project name: GRV_floorplan_renderer
+- Project name: handdraw_blueprint
 - Unity version: Unity 2021.3.11f1
 - Active scene:
   - Name: SampleScene

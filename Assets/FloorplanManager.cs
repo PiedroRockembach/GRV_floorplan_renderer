@@ -6,7 +6,8 @@ using UnityEngine;
 
 public class FloorplanManager : Singleton
 {
-    public static Action OnRoomBilt;
+    public static Action OnExecutionStart;
+    public static Action OnExecutionEnd;
     public static Action<float, float> OnUpdateRoomScale;
 
     private GameObject room;
@@ -22,9 +23,13 @@ public class FloorplanManager : Singleton
         {
             process.WaitForExit();
         }
-        FloorplanManager.OnRoomBilt?.Invoke();
+        FloorplanManager.OnExecutionStart?.Invoke();
     }
     public void UsePreviousFloorplan() {
-        FloorplanManager.OnRoomBilt?.Invoke();
+        FloorplanManager.OnExecutionStart?.Invoke();
+    }
+
+    public void GoBackToMainMenu() {
+        FloorplanManager.OnExecutionEnd?.Invoke();
     }
 }

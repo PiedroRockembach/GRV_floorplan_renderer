@@ -7,6 +7,7 @@ using System.IO;
 
 public class FloorplanBuilder : MonoBehaviour
 {
+    
     [SerializeField]
     private FloorplanObject _staticData;
     [SerializeField]
@@ -15,14 +16,16 @@ public class FloorplanBuilder : MonoBehaviour
     [SerializeField]
     private ModelList modelList;
 
-
+    private GameObject _currentRoom;
     private void OnEnable()
     {
-        FloorplanManager.OnRoomBilt += CreateRoom;
+        FloorplanManager.OnExecutionStart += CreateRoom;
+        FloorplanManager.OnExecutionEnd += DestroyRoom;
     }
     private void OnDisable()
     {
-        FloorplanManager.OnRoomBilt -= CreateRoom;
+        FloorplanManager.OnExecutionStart -= CreateRoom;
+        FloorplanManager.OnExecutionEnd -= DestroyRoom;
     }
     public void CreateRoom()
     {
@@ -55,16 +58,17 @@ public class FloorplanBuilder : MonoBehaviour
             {
                 Door door = new();
                 door.name = obj.name;
-                door.x = obj.r == 0 ? obj.x - (obj.w / 2): obj.x;
-                door.y = obj.r == 0 ? obj.y : obj.y - (obj.h / 2);
-                door.r = obj.r;
+                door.x = obj.r == 180 ? obj.x - (obj.w / 2): obj.x;
+                door.y = obj.r == 180 ? obj.y : obj.y - (obj.w / 2);
+                door.r = obj.r == 180 ? 0 : 90;
                 door.width = obj.w;
                 door.height = obj.z;
                 
                 door.offset = DEFAULT_WALL_THICKNESS / 2;
                 door.prefab = modelList.Get("SingleDoor");
                 room.doors.Add(door);
-            
+                Debug.Log("Porta Y = " + door.y);
+
             }
             else {
                 Furniture furn = new();
@@ -90,7 +94,14 @@ public class FloorplanBuilder : MonoBehaviour
         fromJson.wallHeight = 2.7f;
         BuildRooms(fromJson);
     }
-    
+
+    private void DestroyRoom() { 
+        if(_currentRoom)
+        {
+            Destroy(_currentRoom);
+            _currentRoom = null;
+        }
+    }
     private void BuildRooms(FloorplanObject data)
     {
         foreach (var room in data.rooms)
@@ -206,6 +217,7 @@ public class FloorplanBuilder : MonoBehaviour
 
                 }
             }
+            this._currentRoom = comodoGO;
         }
     }
 
@@ -250,6 +262,8 @@ public class FloorplanBuilder : MonoBehaviour
                 doorStart = door.y;
                 doorEnd = door.y + door.width;
             }
+
+            
             // Validação básica
             if (doorEnd <= doorStart)
             {
@@ -374,6 +388,7 @@ public class FloorplanBuilder : MonoBehaviour
         float scaleZ = DEFAULT_WALL_THICKNESS / 2;
         
         doorGO.GetComponent<Rescale3DObject>().FitSize(new Vector3(scaleX, scaleY, scaleZ), door.r);
+        doorGO.transform.parent = comodoGO.transform;
     }
 
     /// <summary>

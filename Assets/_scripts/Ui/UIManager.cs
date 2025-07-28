@@ -39,17 +39,22 @@ public class UIManager : MonoBehaviour
             _usePreviousRoomBtn.SetActive(true);
         }
 
-            FloorplanManager.OnRoomBilt += disableMainMenu;
+        FloorplanManager.OnExecutionStart += disableMainMenu;
         FloorplanManager.OnUpdateRoomScale += setCameraPosition;
+        FloorplanManager.OnExecutionEnd += enableMainMenu;
 
     }
 
     private void OnDisable()
     {
-        FloorplanManager.OnRoomBilt -= disableMainMenu;
+        FloorplanManager.OnExecutionStart -= disableMainMenu;
         FloorplanManager.OnUpdateRoomScale -= setCameraPosition;
+        FloorplanManager.OnExecutionEnd -= enableMainMenu;
     }
 
+    private void enableMainMenu() {
+        _mainMenu.SetActive(true);
+    }
     private void disableMainMenu() 
     {
         _mainMenu.SetActive( false);
@@ -60,7 +65,7 @@ public class UIManager : MonoBehaviour
         this.height = height;
         Debug.Log("width: " + width + " heigth: " + height);
         _cameraAxis.transform.position  = new Vector3(width / 2, 6, height / 2);
-        _camera.transform.localPosition = new Vector3(0,0, -(Math.Max(width, height) / 2));
+        _camera.transform.localPosition = new Vector3(0,0, -(Math.Max(width, height) / 1.5f));
     }
 
     public void RotateCamera() {
@@ -74,6 +79,6 @@ public class UIManager : MonoBehaviour
     {
         Scrollbar slider = cameraZoomSlider.GetComponent<Scrollbar>();
         float value = Math.Max(width, height);
-        _camera.transform.localPosition = new Vector3(0, 0, -value / 2 + (-value * slider.value));
+        _camera.transform.localPosition = new Vector3(0, (Math.Max(width, height)) *  slider.value, -value / 1.5f + (-value * slider.value));
     }
 }

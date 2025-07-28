@@ -21,12 +21,16 @@ public class FloorplanBuilder : MonoBehaviour
     {
         FloorplanManager.OnExecutionStart += CreateRoom;
         FloorplanManager.OnExecutionEnd += DestroyRoom;
+        FloorplanManager.OnExecutionReload += ReloadRoom;
     }
+
     private void OnDisable()
     {
         FloorplanManager.OnExecutionStart -= CreateRoom;
         FloorplanManager.OnExecutionEnd -= DestroyRoom;
+        FloorplanManager.OnExecutionReload -= ReloadRoom;
     }
+
     public void CreateRoom()
     {
         
@@ -101,6 +105,12 @@ public class FloorplanBuilder : MonoBehaviour
             Destroy(_currentRoom);
             _currentRoom = null;
         }
+    }
+
+    private void ReloadRoom()
+    {
+        DestroyRoom();
+        CreateRoom();
     }
     private void BuildRooms(FloorplanObject data)
     {
@@ -359,7 +369,7 @@ public class FloorplanBuilder : MonoBehaviour
     /// <summary>
     /// Instancia o prefab de porta em comodoGO, posicionado e rotacionado corretamente, e ajusta escala para width, height e espessura.
     /// </summary>
-    private void InstantiateDoor(FloorplanObject.Door door, GameObject comodoGO, FloorplanObject data, float doorThickness)
+    private void InstantiateDoor(Door door, GameObject comodoGO, FloorplanObject data, float doorThickness)
     {
         if (door.prefab == null)
         {

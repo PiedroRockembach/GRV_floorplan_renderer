@@ -8,6 +8,7 @@ public class FloorplanManager : Singleton
 {
     public static Action OnExecutionStart;
     public static Action OnExecutionEnd;
+    public static Action OnExecutionReload;
     public static Action<float, float> OnUpdateRoomScale;
 
     private GameObject room;
@@ -19,10 +20,9 @@ public class FloorplanManager : Singleton
         startInfo.FileName = "python";
         startInfo.Arguments = execPath;
         startInfo.UseShellExecute = false;
-        using (var process = System.Diagnostics.Process.Start(startInfo))
-        {
-            process.WaitForExit();
-        }
+        System.Diagnostics.Process.Start(startInfo);
+       
+        
         FloorplanManager.OnExecutionStart?.Invoke();
     }
     public void UsePreviousFloorplan() {
@@ -31,5 +31,9 @@ public class FloorplanManager : Singleton
 
     public void GoBackToMainMenu() {
         FloorplanManager.OnExecutionEnd?.Invoke();
+    }
+    public void Reload()
+    {
+        OnExecutionReload?.Invoke();
     }
 }

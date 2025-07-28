@@ -6,22 +6,11 @@ using UnityEngine;
 
 public class FloorplanManager : Singleton
 {
-    public static Action<GameObject> ChangeSelectedCanvasObject;
+    public static Action OnRoomBilt;
+    public static Action<float, float> OnUpdateRoomScale;
+
+    private GameObject room;
     
-    public GameObject SelectedCanvasObject;
-
-    private List<FloorplanObject.Furniture> furnitures = new();
-    private string roomName = "Room";
-    private float roomHeight;
-    private float roomWidth;
-    public void SetRoomHeight(float h) {  if(h > 0) roomHeight  = h;} 
-    public void SetRoomWidth(float w) {  if(w > 0)roomWidth = w;}
-
-   public void AddFurnature(FloorplanObject.Furniture f)
-    {
-        furnitures.Add(f);
-    }
-
     public void CreateFloorplan()
     {
         string execPath = Path.Combine(Application.dataPath, "_scripts", "UI", "interface.py");
@@ -33,25 +22,9 @@ public class FloorplanManager : Singleton
         {
             process.WaitForExit();
         }
+        FloorplanManager.OnRoomBilt?.Invoke();
     }
-    public bool UpdateFurniture(FloorplanObject.Furniture prev, FloorplanObject.Furniture f)
-    {
-        foreach (FloorplanObject.Furniture furn in furnitures)
-        {
-            if(furn.Equals(prev))
-            {
-                furnitures[furnitures.IndexOf(furn)] = f;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public void GetFloorplan()
-    {
-        FloorplanObject.Room room = new FloorplanObject.Room();
-        room.name = roomName;
-        room.furniture = furnitures;
-
+    public void UsePreviousFloorplan() {
+        FloorplanManager.OnRoomBilt?.Invoke();
     }
 }

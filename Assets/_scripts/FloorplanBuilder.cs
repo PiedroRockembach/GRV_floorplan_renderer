@@ -14,6 +14,16 @@ public class FloorplanBuilder : MonoBehaviour
     private const float DEFAULT_WALL_THICKNESS = 0.1f;
     [SerializeField]
     private ModelList modelList;
+
+
+    private void OnEnable()
+    {
+        FloorplanManager.OnRoomBilt += CreateRoom;
+    }
+    private void OnDisable()
+    {
+        FloorplanManager.OnRoomBilt -= CreateRoom;
+    }
     public void CreateRoom()
     {
         
@@ -35,6 +45,7 @@ public class FloorplanBuilder : MonoBehaviour
         floor.w = newdata.width;
         floor.h = newdata.height;
 
+        FloorplanManager.OnUpdateRoomScale?.Invoke(newdata.width, newdata.height);
         room.floor.Add(floor);
 
         foreach (var obj in newdata.objects)

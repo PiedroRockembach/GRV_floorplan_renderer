@@ -7,10 +7,17 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 EXPORT_PATH = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "StreamingAssets", "room_data_file.json"))
 class FurnitureGrid:
     def __init__(self, master, largura_cm, comprimento_cm, cell_size=40, cell_cm=10):
+        if largura_cm % 10 < 5:
+            self.largura_cm = largura_cm - (largura_cm % 10)
+        else:
+            self.largura_cm = largura_cm + ( 10 - (largura_cm % 10))
+        if comprimento_cm % 10 < 5:
+            self.comprimento_cm = comprimento_cm - (comprimento_cm % 10)
+        else:
+            self.comprimento_cm = comprimento_cm + ( 10 - (comprimento_cm % 10))
+        
         self.master = master
         self.cell_cm = cell_cm
-        self.largura_cm = largura_cm
-        self.comprimento_cm = comprimento_cm
         self.cols = math.ceil(largura_cm / cell_cm)
         self.rows = math.ceil(comprimento_cm / cell_cm)
         self.cell_size = cell_size
@@ -55,8 +62,8 @@ class FurnitureGrid:
 
         self.canvas = tk.Canvas(master, width=self.cols*self.cell_size, height=self.rows*self.cell_size, bg='white')
         self.canvas.pack()
+        self.draw_border()
         self.draw_grid()
-
         self.rect_start = None
         self.temp_rect = None
 
@@ -66,10 +73,20 @@ class FurnitureGrid:
 
     def draw_grid(self):
         for i in range(self.rows+1):
+            
             self.canvas.create_line(0, i*self.cell_size, self.cols*self.cell_size, i*self.cell_size, fill="gray")
         for j in range(self.cols+1):
             self.canvas.create_line(j*self.cell_size, 0, j*self.cell_size, self.rows*self.cell_size, fill="gray")
 
+    def draw_border(self):
+        self.canvas.create_rectangle(0, 0, self.cols * self.cell_size, self.cell_size, fill="black", outline='black', width=2)
+        self.canvas.create_rectangle(0, 0, self.cell_size, self.rows * self.cell_size, fill="black", outline='black', width=2)
+        self.canvas.create_rectangle(self.cell_size, self.cell_size * self.rows - self.cell_size, self.cols * self.cell_size, self.rows * self.cell_size, fill="black", outline='black', width=2)
+        self.canvas.create_rectangle(self.cell_size * self.cols - self.cell_size, self.cell_size, self.cols * self.cell_size, self.rows * self.cell_size, fill="black", outline='black', width=2)
+
+        
+        
+        
     def escolher_cor(self):
         cor = colorchooser.askcolor(title="Escolha a cor do móvel", color=self.cor_atual)
         if cor[1]:
@@ -98,14 +115,21 @@ class FurnitureGrid:
     def rectangle_area(self, x, y, w, h):
         return set((i, j) for i in range(y, y+h) for j in range(x, x+w))
 
-    def is_contorno(self, c0, r0, width, height):
+    def is_border(self, c0, r0, width, height):
         """Verifica se todo o retângulo está no contorno do grid."""
         for i in range(r0, r0 + height):
             for j in range(c0, c0 + width):
                 if not (i == 0 or i == self.rows-1 or j == 0 or j == self.cols-1):
                     return False
         return True
-
+    def is_not_border(self, c0, r0, width, height):
+        for i in range(r0, r0 + height):
+            for j in range(c0, c0 + width):
+                if (i == 0 or i == self.rows-1 or j == 0 or j == self.cols-1):
+                    return False
+        return True
+        
+        
     def calculate_offset(self, c0, r0, width, height):
         max_offset = 0
         
@@ -140,14 +164,20 @@ class FurnitureGrid:
             return
 
         # Para portas, só deixa colocar no contorno do grid
-        if self.tipo_var.get() == "porta" and not self.is_contorno(c0, r0, width, height):
+        if self.tipo_var.get() == "porta" and not self.is_border(c0, r0, width, height):
             messagebox.showwarning("Porta inválida", "Portas só podem ser colocadas nas bordas do cômodo!")
             self.rect_start = None
             if self.temp_rect:
                 self.canvas.delete(self.temp_rect)
                 self.temp_rect = None
             return
-
+        if self.tipo_var.get() != "porta" and self.tipo_var.get() != "janela" and not self.is_not_border(c0, r0, width, height):
+            messagebox.showwarning("Local inválido","Os móveis não podem ser posicionados nas paredes do cômodo")
+            self.rect_start = None
+            if self.temp_rect:
+                self.canvas.delete(self.temp_rect)
+                self.temp_rect = None
+            return
         # Pergunta altura
         altura = simpledialog.askfloat("Altura do objeto", f"Qual a altura do objeto '{self.tipo_var.get()}'? (cm)", minvalue=0.01, initialvalue=50)
         if altura is None:
@@ -201,28 +231,29 @@ class FurnitureGrid:
             self.canvas.itemconfig(obj["rect_id"], fill=obj["cor"])
 
     def exportar(self):
-        export_data = {
-            "height": self.rows/10,
-            "width": self.cols / 10,
-            "objects":[
-            {
-                "name": self.traducoes.get(obj["name"]), 
-                "x": obj["x"] / 10 if obj["r"] == 90 else (obj["x"] + (obj["w"] /2)) /10 , 
-                "y": ((self.rows - obj["y"]) - (obj["h"] /2)) /10 if obj["r"] == 90 else (self.rows - obj["y"]) /10, 
-                "w": (obj["h"] if obj["r"] == 90  else obj["w"]) /10, 
-                "h": (obj["w"] if obj["r"] == 90  else obj["h"]) /10, 
-                "z": obj["altura"] / 100, 
-                "offset": obj["offset"] / 100,
-                "r": obj["r"], 
+        
+        export_data = {}
+        for obj in self.objects:
+            export_data = {
+                "height": self.rows/10,
+                "width": self.cols / 10,
+                "objects":[
+                    {
+                        "name": self.traducoes.get(obj["name"]), 
+                        "x": obj["x"] / 10 if obj["r"] == 90 else (obj["x"] + (obj["w"] /2)) /10 , 
+                        "y": ((self.rows - obj["y"]) - (obj["h"] /2)) /10 if obj["r"] == 90 else (self.rows - obj["y"]) /10, 
+                        "w": (obj["h"] if obj["r"] == 90  else obj["w"]) /10, 
+                        "h": (obj["w"] if obj["r"] == 90  else obj["h"]) /10, 
+                        "z": obj["altura"] / 100, 
+                        "offset": obj["offset"] / 100,
+                        "r": obj["r"], 
+                    }
+                ]
             }
-            for obj in self.objects
-            ]
-        }
         try:
          
             with open(EXPORT_PATH, "w") as f:
                 json.dump(export_data, f, indent=4)
-            messagebox.showinfo("Exportar", f"Exportado para {EXPORT_PATH}")
 
         except Exception as e:
             messagebox.showerror("Erro", f"Não foi possível exportar:\n{e}")
@@ -239,5 +270,5 @@ if __name__ == "__main__":
         comprimento_cm = 300.0
 
     root.title("Grid de Móveis")
-    app = FurnitureGrid(root, largura_cm, comprimento_cm, cell_size=20, cell_cm=10)
+    app = FurnitureGrid(root, largura_cm + 20, comprimento_cm + 20, cell_size=20, cell_cm=10)
     root.mainloop()

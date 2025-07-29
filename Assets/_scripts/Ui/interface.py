@@ -54,8 +54,7 @@ class FurnitureGrid:
         self.orient_menu = tk.OptionMenu(top_frame, self.orient_var, *self.orient_options)
         self.orient_menu.pack(side=tk.LEFT)
 
-        tk.Button(top_frame, text="Escolher Cor", command=self.escolher_cor).pack(side=tk.LEFT)
-        tk.Button(top_frame, text="ExportarS", command=self.exportar).pack(side=tk.LEFT)
+        tk.Button(top_frame, text="Exportar", command=self.exportar).pack(side=tk.LEFT)
 
         desc = f"Largura: {largura_cm}cm  Comprimento: {comprimento_cm}cm  ({self.cols}x{self.rows} células, cada célula = {cell_cm}cm)"
         tk.Label(master, text=desc, fg="gray").pack()
@@ -86,11 +85,6 @@ class FurnitureGrid:
 
         
         
-        
-    def escolher_cor(self):
-        cor = colorchooser.askcolor(title="Escolha a cor do móvel", color=self.cor_atual)
-        if cor[1]:
-            self.cor_atual = cor[1]
 
     def start_rectangle(self, event):
         row, col = event.y // self.cell_size, event.x // self.cell_size
@@ -232,24 +226,43 @@ class FurnitureGrid:
 
     def exportar(self):
         
-        export_data = {}
+        export_data = {
+            "height": self.rows/10,
+            "width": self.cols / 10,
+            "objects":[]
+        }
+        
         for obj in self.objects:
-            export_data = {
-                "height": self.rows/10,
-                "width": self.cols / 10,
-                "objects":[
-                    {
-                        "name": self.traducoes.get(obj["name"]), 
-                        "x": obj["x"] / 10 if obj["r"] == 90 else (obj["x"] + (obj["w"] /2)) /10 , 
-                        "y": ((self.rows - obj["y"]) - (obj["h"] /2)) /10 if obj["r"] == 90 else (self.rows - obj["y"]) /10, 
-                        "w": (obj["h"] if obj["r"] == 90  else obj["w"]) /10, 
-                        "h": (obj["w"] if obj["r"] == 90  else obj["h"]) /10, 
-                        "z": obj["altura"] / 100, 
-                        "offset": obj["offset"] / 100,
-                        "r": obj["r"], 
-                    }
-                ]
-            }
+           
+            new_obj = {}
+            new_obj["name"] = self.traducoes.get(obj["name"])
+            new_obj["z"] = obj["altura"] / 100
+            new_obj["offset"] = obj["offset"] / 100
+            new_obj["r"] = obj["r"]
+    
+            if obj["r"] == 0:
+                new_obj["x"] = (obj["x"] + (obj["w"] /2)) /10
+                new_obj["y"] =(self.rows - obj["y"]) /10
+                new_obj["w"] = obj["w"] / 10
+                new_obj["h"] = obj["h"] /10
+            if obj["r"] == 90:
+                new_obj["x"] = obj["x"] / 10
+                new_obj["y"] = ((self.rows - obj["y"]) - (obj["h"] /2)) /10
+                new_obj["w"] = obj["h"] /10
+                new_obj["h"] = obj["w"] /10
+            if obj["r"] == 180:
+                new_obj["x"] = (obj["x"] + (obj["w"] /2)) /10
+                new_obj["y"] =(self.rows - obj["y"]) /10
+                new_obj["w"] = obj["w"] / 10
+                new_obj["h"] = obj["h"] /10
+            if obj["r"] == 270:
+                new_obj["x"] = obj["x"] / 10
+                new_obj["y"] =((self.rows - obj["y"]) - (obj["h"] /2)) /10
+                new_obj["w"] = obj["h"] /10
+                new_obj["h"] = obj["w"] /10
+            
+            export_data["objects"].append(new_obj)
+            #print(export_data)
         try:
          
             with open(EXPORT_PATH, "w") as f:

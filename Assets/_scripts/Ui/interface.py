@@ -39,8 +39,8 @@ class FurnitureGrid:
         self.cor_atual = "#90ee90"
 
         self.orient_var = tk.StringVar()
-        self.orient_var.set("horizontal")
-        self.orient_options = ["horizontal", "vertical"]
+        self.orient_var.set("direita")
+        self.orient_options = ["cima", "baixo", "direita", "esquerda"]
 
         # UI
         top_frame = tk.Frame(master)
@@ -187,6 +187,13 @@ class FurnitureGrid:
         x2, y2 = (c1+1)*self.cell_size, (r1+1)*self.cell_size
         rect_id = self.canvas.create_rectangle(x1, y1, x2, y2, fill=self.cor_atual, outline='green', width=2)
         label_id = self.canvas.create_text((x1+x2)//2, (y1+y2)//2, text=self.tipo_var.get())
+        
+        rotation_options = {
+            "cima": 180,
+            "baixo": 0,
+            "direita": 90,
+            "esquerda": 270
+        }
         obj = {
             "name": self.tipo_var.get(),
             "x": c0,
@@ -194,7 +201,7 @@ class FurnitureGrid:
             "w": width ,
             "h": height,
             "cor": self.cor_atual,
-            "r": 90 if self.orient_var.get() == "horizontal" else 180,
+            "r": rotation_options[self.orient_var.get()] ,
             "altura": altura,
             "offset": offset,
             "rect_id": rect_id,
@@ -227,8 +234,8 @@ class FurnitureGrid:
     def exportar(self):
         
         export_data = {
-            "height": self.rows/10,
-            "width": self.cols / 10,
+            "height": (self.rows - 2)/ 10,
+            "width": (self.cols - 2) / 10,
             "objects":[]
         }
         
@@ -241,23 +248,23 @@ class FurnitureGrid:
             new_obj["r"] = obj["r"]
     
             if obj["r"] == 0:
-                new_obj["x"] = (obj["x"] + (obj["w"] /2)) /10
-                new_obj["y"] =(self.rows - obj["y"]) /10
+                new_obj["x"] = ((obj["x"] + (obj["w"] /2)) - 2 )/10
+                new_obj["y"] = ((self.rows) -1) /10
                 new_obj["w"] = obj["w"] / 10
                 new_obj["h"] = obj["h"] /10
             if obj["r"] == 90:
-                new_obj["x"] = obj["x"] / 10
-                new_obj["y"] = ((self.rows - obj["y"]) - (obj["h"] /2)) /10
+                new_obj["x"] = (obj["x"]- 1 ) / 10
+                new_obj["y"] = (((self.rows - obj["y"]) - (obj["h"] /2)) - 1) /10
                 new_obj["w"] = obj["h"] /10
                 new_obj["h"] = obj["w"] /10
             if obj["r"] == 180:
-                new_obj["x"] = (obj["x"] + (obj["w"] /2)) /10
-                new_obj["y"] =(self.rows - obj["y"]) /10
+                new_obj["x"] = ((obj["x"] + (obj["w"] /2))- 1 ) /10
+                new_obj["y"] = ((self.rows - obj["y"]) - 1) /10
                 new_obj["w"] = obj["w"] / 10
                 new_obj["h"] = obj["h"] /10
             if obj["r"] == 270:
-                new_obj["x"] = obj["x"] / 10
-                new_obj["y"] =((self.rows - obj["y"]) - (obj["h"] /2)) /10
+                new_obj["x"] = (obj["x"]- 1 ) / 10
+                new_obj["y"] = (((self.rows - obj["y"]) - (obj["h"] /2)) - 1) /10
                 new_obj["w"] = obj["h"] /10
                 new_obj["h"] = obj["w"] /10
             

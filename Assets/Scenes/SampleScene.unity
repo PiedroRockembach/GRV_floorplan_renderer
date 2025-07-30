@@ -2661,7 +2661,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Reload
+  m_text: Carregar
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: baf90163e3469f346af49ed7b0cab933, type: 2}
   m_sharedMaterial: {fileID: 2325239458142896234, guid: baf90163e3469f346af49ed7b0cab933,
@@ -2689,7 +2689,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25.85
+  m_fontSize: 20.4
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -3908,7 +3908,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Menu
+  m_text: Editor
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: baf90163e3469f346af49ed7b0cab933, type: 2}
   m_sharedMaterial: {fileID: 2325239458142896234, guid: baf90163e3469f346af49ed7b0cab933,
@@ -5016,7 +5016,7 @@ GameObject:
   - component: {fileID: 1876703205}
   - component: {fileID: 1876703204}
   m_Layer: 0
-  m_Name: return
+  m_Name: editor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5089,7 +5089,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1915373104}
         m_TargetAssemblyTypeName: FloorplanManager, Assembly-CSharp
-        m_MethodName: GoBackToMainMenu
+        m_MethodName: CreateFloorplan
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5551,7 +5551,7 @@ GameObject:
   - component: {fileID: 2086867834}
   - component: {fileID: 2086867833}
   m_Layer: 0
-  m_Name: refresh
+  m_Name: carregar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

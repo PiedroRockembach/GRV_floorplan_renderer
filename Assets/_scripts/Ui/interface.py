@@ -23,7 +23,7 @@ class FurnitureGrid:
         self.cell_size = cell_size
 
         self.objects = []
-
+        self.selected_object = None
         self.tipo_var = tk.StringVar()
         self.tipo_var.set("cama de solteiro")
         self.tipos = ["cama de solteiro", "cama de casal","bidê", "luminária", "armário", "porta"]
@@ -37,24 +37,25 @@ class FurnitureGrid:
             "porta": "door",
         }
         self.cor_atual = "#90ee90"
-
-        self.orient_var = tk.StringVar()
-        self.orient_var.set("direita")
         self.orient_options = ["cima", "baixo", "direita", "esquerda"]
+        self.orient_index = 0
+        self.orient_atual = self.orient_options[self.orient_index]
+        
 
         # UI
         top_frame = tk.Frame(master)
         top_frame.pack()
 
-        tk.Label(top_frame, text="Classe do objeto:").pack(side=tk.LEFT)
+     
+        tk.Label(top_frame, text="Classe do objeto: ").pack(side=tk.LEFT)
         self.tipo_menu = tk.OptionMenu(top_frame, self.tipo_var, *self.tipos)
         self.tipo_menu.pack(side=tk.LEFT)
 
-        tk.Label(top_frame, text="Orientação:").pack(side=tk.LEFT)
-        self.orient_menu = tk.OptionMenu(top_frame, self.orient_var, *self.orient_options)
-        self.orient_menu.pack(side=tk.LEFT)
-
-        tk.Button(top_frame, text="Exportar", command=self.exportar).pack(side=tk.LEFT)
+        tk.Label(top_frame, text=" Editar Objeto: ").pack(side=tk.LEFT)
+        tk.Button(top_frame, text="Girar", command=self.change_orientation).pack(side=tk.LEFT)
+        tk.Button(top_frame, text="Excluir", command=self.remover_movel).pack(side=tk.LEFT)
+        tk.Label(top_frame, text="  ").pack(side=tk.LEFT)
+        tk.Button(top_frame, text="Exportar", command=self.exportar).pack(side=tk.RIGHT)
 
         desc = f"Largura: {largura_cm}cm  Comprimento: {comprimento_cm}cm  ({self.cols}x{self.rows} células, cada célula = {cell_cm}cm)"
         tk.Label(master, text=desc, fg="gray").pack()
@@ -77,6 +78,12 @@ class FurnitureGrid:
         for j in range(self.cols+1):
             self.canvas.create_line(j*self.cell_size, 0, j*self.cell_size, self.rows*self.cell_size, fill="gray")
 
+    def draw_outline(self, obj):
+        if obj["front"] is not None:
+            self.canvas.delete(obj["front"])
+        if self.orient_atual == 0:
+            self.canvas.create_line(obj["x"], obj["y"], obj["x"] + obj["w"], obj["y"], fill="green")
+        
     def draw_border(self):
         self.canvas.create_rectangle(0, 0, self.cols * self.cell_size, self.cell_size, fill="black", outline='black', width=2)
         self.canvas.create_rectangle(0, 0, self.cell_size, self.rows * self.cell_size, fill="black", outline='black', width=2)
@@ -84,7 +91,14 @@ class FurnitureGrid:
         self.canvas.create_rectangle(self.cell_size * self.cols - self.cell_size, self.cell_size, self.cols * self.cell_size, self.rows * self.cell_size, fill="black", outline='black', width=2)
 
         
+    def change_orientation(self):
+        self.orient_index += 1
+        if self.orient_index < 3:
+            self.orient_index = 0
         
+        if self.selected_object is not None:
+            self.selected_object["r"] = self.orient_options[self.orient_index]
+            self.draw_outline(self.selected_object)    
 
     def start_rectangle(self, event):
         row, col = event.y // self.cell_size, event.x // self.cell_size
@@ -185,7 +199,8 @@ class FurnitureGrid:
 
         x1, y1 = c0*self.cell_size, r0*self.cell_size
         x2, y2 = (c1+1)*self.cell_size, (r1+1)*self.cell_size
-        rect_id = self.canvas.create_rectangle(x1, y1, x2, y2, fill=self.cor_atual, outline='green', width=2)
+        rect_id = self.canvas.create_rectangle(x1, y1, x2, y2, fill=self.cor_atual, width=2)
+        
         label_id = self.canvas.create_text((x1+x2)//2, (y1+y2)//2, text=self.tipo_var.get())
         
         rotation_options = {
@@ -201,29 +216,39 @@ class FurnitureGrid:
             "w": width ,
             "h": height,
             "cor": self.cor_atual,
-            "r": rotation_options[self.orient_var.get()] ,
+            "r": rotation_options[self.orient_atual] ,
             "altura": altura,
             "offset": offset,
             "rect_id": rect_id,
-            "label_id": label_id
+            "label_id": label_id,
+            "front": None
         }
         self.objects.append(obj)
 
-        self.canvas.tag_bind(rect_id, "<Button-3>", lambda e, o=obj: self.remover_movel(o))
-        self.canvas.tag_bind(label_id, "<Button-3>", lambda e, o=obj: self.remover_movel(o))
-        self.canvas.tag_bind(rect_id, "<Double-Button-1>", lambda e, o=obj: self.editar_movel(o))
-        self.canvas.tag_bind(label_id, "<Double-Button-1>", lambda e, o=obj: self.editar_movel(o))
-
+        self.canvas.tag_bind(rect_id, "<Button-3>", lambda e, o=obj: self.select_object(o))
+        self.selected_object = obj
+        self.draw_outline(obj=obj)
         if self.temp_rect:
             self.canvas.delete(self.temp_rect)
             self.temp_rect = None
         self.rect_start = None
 
-    def remover_movel(self, obj):
-        if messagebox.askyesno("Remover objeto", f"Remover '{obj['name']}'?"):
-            self.canvas.delete(obj["rect_id"])
-            self.canvas.delete(obj["label_id"])
-            self.objects.remove(obj)
+    def select_object(self, o):
+        if o is None:
+            return
+        print("selected : ", o["name"])
+        self.selected_object = o
+        
+        
+    def remover_movel(self):
+       
+        if self.selected_object is None:
+            return
+        if messagebox.askyesno("Remover objeto", f"Remover '{self.selected_object['name']}'?"):
+            self.canvas.delete(self.selected_object["rect_id"])
+            self.canvas.delete(self.selected_object["label_id"])
+            self.objects.remove(self.selected_object)
+            self.selected_object = None
 
     def exportar(self):
         
@@ -256,8 +281,6 @@ class FurnitureGrid:
                 new_obj["y"] = ((self.rows - obj["y"])- obj["h"] - 1) /10
                 new_obj["w"] = obj["w"] / 10
                 new_obj["h"] = obj["h"] /10
-                print("y: ", new_obj["y"])
-                print("rows: ", self.rows)
             if obj["r"] == 270:
                 new_obj["x"] = (obj["x"] + obj["w"] - 1 ) / 10
                 new_obj["y"] = (((self.rows - obj["y"]) - (obj["h"] /2)) - 1) /10

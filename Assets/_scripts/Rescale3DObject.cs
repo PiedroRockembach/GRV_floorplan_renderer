@@ -58,7 +58,7 @@ public class Rescale3DObject : MonoBehaviour
 
 
         transform.localScale = newScale;
-        transform.localRotation = Quaternion.Euler(0f, r, 0f);
+        transform.eulerAngles = new Vector3(0f, r, 0f);
 
     }
 }

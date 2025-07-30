@@ -189,8 +189,8 @@ class FurnitureGrid:
         label_id = self.canvas.create_text((x1+x2)//2, (y1+y2)//2, text=self.tipo_var.get())
         
         rotation_options = {
-            "cima": 180,
-            "baixo": 0,
+            "cima": 0,
+            "baixo": 180,
             "direita": 90,
             "esquerda": 270
         }
@@ -225,12 +225,6 @@ class FurnitureGrid:
             self.canvas.delete(obj["label_id"])
             self.objects.remove(obj)
 
-    def editar_movel(self, obj):
-        cor_nova = colorchooser.askcolor(title="Nova cor para o objeto", color=obj["cor"])
-        if cor_nova[1]:
-            obj["cor"] = cor_nova[1]
-            self.canvas.itemconfig(obj["rect_id"], fill=obj["cor"])
-
     def exportar(self):
         
         export_data = {
@@ -247,9 +241,9 @@ class FurnitureGrid:
             new_obj["offset"] = obj["offset"] / 100
             new_obj["r"] = obj["r"]
     
-            if obj["r"] == 0:
+            if obj["r"] == 180:
                 new_obj["x"] = ((obj["x"] + (obj["w"] /2)) - 2 )/10
-                new_obj["y"] = ((self.rows) -1) /10
+                new_obj["y"] = ((self.rows - obj["y"]) -1) /10
                 new_obj["w"] = obj["w"] / 10
                 new_obj["h"] = obj["h"] /10
             if obj["r"] == 90:
@@ -257,13 +251,15 @@ class FurnitureGrid:
                 new_obj["y"] = (((self.rows - obj["y"]) - (obj["h"] /2)) - 1) /10
                 new_obj["w"] = obj["h"] /10
                 new_obj["h"] = obj["w"] /10
-            if obj["r"] == 180:
-                new_obj["x"] = ((obj["x"] + (obj["w"] /2))- 1 ) /10
-                new_obj["y"] = ((self.rows - obj["y"]) - 1) /10
+            if obj["r"] == 0:
+                new_obj["x"] = ((obj["x"] + (obj["w"] /2))  - 1 ) /10
+                new_obj["y"] = ((self.rows - obj["y"])- obj["h"] - 1) /10
                 new_obj["w"] = obj["w"] / 10
                 new_obj["h"] = obj["h"] /10
+                print("y: ", new_obj["y"])
+                print("rows: ", self.rows)
             if obj["r"] == 270:
-                new_obj["x"] = (obj["x"]- 1 ) / 10
+                new_obj["x"] = (obj["x"] + obj["w"] - 1 ) / 10
                 new_obj["y"] = (((self.rows - obj["y"]) - (obj["h"] /2)) - 1) /10
                 new_obj["w"] = obj["h"] /10
                 new_obj["h"] = obj["w"] /10

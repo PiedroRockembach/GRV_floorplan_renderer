@@ -43,7 +43,6 @@ public class FloorplanBuilder : MonoBehaviour
         }
         string json = File.ReadAllText(path);
         RoomFromJson newdata = JsonConvert.DeserializeObject<RoomFromJson>(json);
-
         Room room = new();
         room.name = "Novo Quarto";
         FloorArea floor = new();
@@ -56,25 +55,27 @@ public class FloorplanBuilder : MonoBehaviour
         room.floor.Add(floor);
 
         foreach (var obj in newdata.objects)
-
+        {
+            
 
             if (obj.name == "door")
             {
                 Door door = new();
                 door.name = obj.name;
-                door.x = obj.r == 180 ? obj.x - (obj.w / 2): obj.x;
-                door.y = obj.r == 180 ? obj.y : obj.y - (obj.w / 2);
-                door.r = obj.r == 180 ? 0 : 90;
+                door.x = obj.r == 180 | obj.r == 0 ? obj.x - (obj.w / 2) : obj.x;
+                door.y = obj.r == 180 | obj.r == 0 ? obj.y : obj.y - (obj.w / 2);
+                door.r = obj.r;
                 door.width = obj.w;
                 door.height = obj.z;
-                
+                Debug.Log("door y = " + door.y);
                 door.offset = DEFAULT_WALL_THICKNESS / 2;
                 door.prefab = modelList.Get("SingleDoor");
                 room.doors.Add(door);
-                Debug.Log("Porta Y = " + door.y);
+               
 
             }
-            else {
+            else
+            {
                 Furniture furn = new();
                 furn.name = obj.name;
                 furn.x = obj.x;
@@ -87,9 +88,10 @@ public class FloorplanBuilder : MonoBehaviour
                 Debug.Log("largura cama: " + furn.w);
                 room.furniture.Add(furn);
             }
-          
 
-        
+        }
+
+
         FloorplanObject fromJson = new FloorplanObject();
         fromJson.defaultWallMaterial = _staticData.defaultWallMaterial;
         fromJson.defaultFloorMaterial = _staticData.defaultFloorMaterial;

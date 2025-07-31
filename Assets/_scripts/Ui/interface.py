@@ -37,7 +37,13 @@ class FurnitureGrid:
             "porta": "door",
         }
         self.cor_atual = "#90ee90"
-        self.orient_options = ["cima", "baixo", "direita", "esquerda"]
+        self.rotation_options = {
+            "cima": 0,
+            "baixo": 180,
+            "direita": 90,
+            "esquerda": 270
+        }
+        self.orient_options = ["cima", "direita",  "baixo", "esquerda"]
         self.orient_index = 0
         self.orient_atual = self.orient_options[self.orient_index]
         
@@ -47,14 +53,15 @@ class FurnitureGrid:
         top_frame.pack()
 
      
-        tk.Label(top_frame, text="Classe do objeto: ").pack(side=tk.LEFT)
+        tk.Label(top_frame, text="Escolher Objeto: ").pack(side=tk.LEFT)
         self.tipo_menu = tk.OptionMenu(top_frame, self.tipo_var, *self.tipos)
         self.tipo_menu.pack(side=tk.LEFT)
 
         tk.Label(top_frame, text=" Editar Objeto: ").pack(side=tk.LEFT)
+        tk.Button(top_frame, text="Editar altura", command=self.select_object_heigth).pack(side=tk.LEFT)
         tk.Button(top_frame, text="Girar", command=self.change_orientation).pack(side=tk.LEFT)
         tk.Button(top_frame, text="Excluir", command=self.remover_movel).pack(side=tk.LEFT)
-        tk.Label(top_frame, text="  ").pack(side=tk.LEFT)
+        tk.Label(top_frame, text="                  ").pack(side=tk.LEFT)
         tk.Button(top_frame, text="Exportar", command=self.exportar).pack(side=tk.RIGHT)
 
         desc = f"Largura: {largura_cm}cm  Comprimento: {comprimento_cm}cm  ({self.cols}x{self.rows} células, cada célula = {cell_cm}cm)"
@@ -79,11 +86,21 @@ class FurnitureGrid:
             self.canvas.create_line(j*self.cell_size, 0, j*self.cell_size, self.rows*self.cell_size, fill="gray")
 
     def draw_outline(self, obj):
+        
         if obj["front"] is not None:
             self.canvas.delete(obj["front"])
-        if self.orient_atual == 0:
-            self.canvas.create_line(obj["x"], obj["y"], obj["x"] + obj["w"], obj["y"], fill="green")
+            
+        if self.orient_index == 0: #cima
+            obj["front"] = self.canvas.create_line(obj["x"] * self.cell_size, obj["y"] * self.cell_size, obj["x"] * self.cell_size + obj["w"] * self.cell_size, obj["y"]  * self.cell_size, fill="red", width=2)
         
+        if self.orient_index == 1: # direita
+            obj["front"] = self.canvas.create_line((obj["x"] + obj["w"]) * self.cell_size, obj["y"] * self.cell_size, (obj["x"] + obj["w"]) * self.cell_size, (obj["y"] + obj["h"]) * self.cell_size, fill="red", width=2)
+        
+        if self.orient_index == 2: # baixo
+            obj["front"] = self.canvas.create_line(obj["x"] * self.cell_size, (obj["y"] + obj["h"]) * self.cell_size, (obj["x"] + obj["w"]) * self.cell_size, (obj["y"] + obj["h"]) * self.cell_size, fill="red", width=2)
+        if self.orient_index == 3: # esquerda
+            obj["front"] = self.canvas.create_line(obj["x"]  * self.cell_size, obj["y"] * self.cell_size, obj["x"] * self.cell_size, (obj["y"] + obj["h"]) * self.cell_size, fill="red", width=2)
+
     def draw_border(self):
         self.canvas.create_rectangle(0, 0, self.cols * self.cell_size, self.cell_size, fill="black", outline='black', width=2)
         self.canvas.create_rectangle(0, 0, self.cell_size, self.rows * self.cell_size, fill="black", outline='black', width=2)
@@ -93,11 +110,12 @@ class FurnitureGrid:
         
     def change_orientation(self):
         self.orient_index += 1
-        if self.orient_index < 3:
+        if self.orient_index > 3:
             self.orient_index = 0
         
         if self.selected_object is not None:
-            self.selected_object["r"] = self.orient_options[self.orient_index]
+            #if self.selected_object["name"] == "porta": return
+            self.selected_object["r"] = self.rotation_options[self.orient_options[self.orient_index]]
             self.draw_outline(self.selected_object)    
 
     def start_rectangle(self, event):
@@ -148,8 +166,6 @@ class FurnitureGrid:
                 for obj in self.objects:
                     if (i >= obj["y"] and i < obj["y"]+obj["h"] and
                         j >= obj["x"] and j < obj["x"]+obj["w"]):
-                        print("pos", i, j)
-                        print("obj: ", obj["name"])
                         cell_top = max(cell_top, obj.get("offset", 0) + obj["altura"])
                 if cell_top > max_offset:
                     max_offset = cell_top
@@ -187,28 +203,17 @@ class FurnitureGrid:
                 self.temp_rect = None
             return
         # Pergunta altura
-        altura = simpledialog.askfloat("Altura do objeto", f"Qual a altura do objeto '{self.tipo_var.get()}'? (cm)", minvalue=0.01, initialvalue=50)
-        if altura is None:
-            self.rect_start = None
-            if self.temp_rect:
-                self.canvas.delete(self.temp_rect)
-                self.temp_rect = None
-            return
+        altura = self.get_heigth()
 
         offset = self.calculate_offset(c0, r0, width, height)
 
         x1, y1 = c0*self.cell_size, r0*self.cell_size
         x2, y2 = (c1+1)*self.cell_size, (r1+1)*self.cell_size
-        rect_id = self.canvas.create_rectangle(x1, y1, x2, y2, fill=self.cor_atual, width=2)
+        rect_id = self.canvas.create_rectangle(x1, y1, x2, y2, fill=self.cor_atual, width=2, outline="")
         
         label_id = self.canvas.create_text((x1+x2)//2, (y1+y2)//2, text=self.tipo_var.get())
         
-        rotation_options = {
-            "cima": 0,
-            "baixo": 180,
-            "direita": 90,
-            "esquerda": 270
-        }
+        
         obj = {
             "name": self.tipo_var.get(),
             "x": c0,
@@ -216,7 +221,7 @@ class FurnitureGrid:
             "w": width ,
             "h": height,
             "cor": self.cor_atual,
-            "r": rotation_options[self.orient_atual] ,
+            "r": self.rotation_options[self.orient_options[self.orient_index]] ,
             "altura": altura,
             "offset": offset,
             "rect_id": rect_id,
@@ -226,7 +231,7 @@ class FurnitureGrid:
         self.objects.append(obj)
 
         self.canvas.tag_bind(rect_id, "<Button-3>", lambda e, o=obj: self.select_object(o))
-        self.selected_object = obj
+        self.select_object(obj)
         self.draw_outline(obj=obj)
         if self.temp_rect:
             self.canvas.delete(self.temp_rect)
@@ -236,19 +241,34 @@ class FurnitureGrid:
     def select_object(self, o):
         if o is None:
             return
-        print("selected : ", o["name"])
+        if self.selected_object is not None:
+            self.canvas.itemconfig(self.selected_object["rect_id"], outline="")
         self.selected_object = o
-        
-        
+        self.canvas.itemconfig(o["rect_id"], outline="black", width= 2)
+        print(o)
+    def get_heigth(self):
+        altura = simpledialog.askfloat("Altura do objeto", f"Qual a altura do objeto '{self.tipo_var.get()}'? (cm)", minvalue=0.01, initialvalue=100)
+        if altura is None:
+            self.rect_start = None
+            if self.temp_rect:
+                self.canvas.delete(self.temp_rect)
+                self.temp_rect = None
+            return
+        return altura
+    def select_object_heigth(self):
+        if self.selected_object is None:
+            return
+        self.selected_object["altura"] = self.get_heigth()
     def remover_movel(self):
        
         if self.selected_object is None:
             return
-        if messagebox.askyesno("Remover objeto", f"Remover '{self.selected_object['name']}'?"):
-            self.canvas.delete(self.selected_object["rect_id"])
-            self.canvas.delete(self.selected_object["label_id"])
-            self.objects.remove(self.selected_object)
-            self.selected_object = None
+        
+        self.canvas.delete(self.selected_object["rect_id"])
+        self.canvas.delete(self.selected_object["label_id"])
+        self.canvas.delete(self.selected_object["front"])
+        self.objects.remove(self.selected_object)
+        self.selected_object = None
 
     def exportar(self):
         

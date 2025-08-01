@@ -21,9 +21,7 @@ public class FloorplanManager : Singleton
         startInfo.Arguments = execPath;
         startInfo.UseShellExecute = false;
         System.Diagnostics.Process.Start(startInfo);
-       
-        
-        FloorplanManager.OnExecutionStart?.Invoke();
+     
     }
     public void UsePreviousFloorplan() {
         FloorplanManager.OnExecutionStart?.Invoke();

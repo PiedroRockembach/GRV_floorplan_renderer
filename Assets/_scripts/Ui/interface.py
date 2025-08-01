@@ -102,10 +102,10 @@ class FurnitureGrid:
             obj["front"] = self.canvas.create_line(obj["x"]  * self.cell_size, obj["y"] * self.cell_size, obj["x"] * self.cell_size, (obj["y"] + obj["h"]) * self.cell_size, fill="red", width=2)
 
     def draw_border(self):
-        self.canvas.create_rectangle(0, 0, self.cols * self.cell_size, self.cell_size, fill="black", outline='black', width=2)
-        self.canvas.create_rectangle(0, 0, self.cell_size, self.rows * self.cell_size, fill="black", outline='black', width=2)
-        self.canvas.create_rectangle(self.cell_size, self.cell_size * self.rows - self.cell_size, self.cols * self.cell_size, self.rows * self.cell_size, fill="black", outline='black', width=2)
-        self.canvas.create_rectangle(self.cell_size * self.cols - self.cell_size, self.cell_size, self.cols * self.cell_size, self.rows * self.cell_size, fill="black", outline='black', width=2)
+        self.canvas.create_rectangle(0, 0, self.cols * self.cell_size, self.cell_size, fill="#3C4043", outline='', width=2)
+        self.canvas.create_rectangle(0, 0, self.cell_size, self.rows * self.cell_size, fill="#3C4043", outline='', width=2)
+        self.canvas.create_rectangle(self.cell_size, self.cell_size * self.rows - self.cell_size, self.cols * self.cell_size, self.rows * self.cell_size, fill="#3C4043", outline='', width=2)
+        self.canvas.create_rectangle(self.cell_size * self.cols - self.cell_size, self.cell_size, self.cols * self.cell_size, self.rows * self.cell_size, fill="#3C4043", outline='', width=2)
 
         
     def change_orientation(self):
@@ -114,7 +114,7 @@ class FurnitureGrid:
             self.orient_index = 0
         
         if self.selected_object is not None:
-            #if self.selected_object["name"] == "porta": return
+            if self.selected_object["name"] == "porta": return
             self.selected_object["r"] = self.rotation_options[self.orient_options[self.orient_index]]
             self.draw_outline(self.selected_object)    
 
@@ -213,7 +213,17 @@ class FurnitureGrid:
         
         label_id = self.canvas.create_text((x1+x2)//2, (y1+y2)//2, text=self.tipo_var.get())
         
-        
+        rotation = self.rotation_options[self.orient_options[self.orient_index]]
+        if self.tipo_var.get() == "porta" or self.tipo_var.get() == "janela":
+            if width > height:
+                self.orient_index = 0
+            elif height > width:
+                self.orient_index = 3
+            elif c0 == 0:
+                self.orient_index = 3
+            else:
+                self.orient_index = 0
+       
         obj = {
             "name": self.tipo_var.get(),
             "x": c0,
@@ -221,7 +231,7 @@ class FurnitureGrid:
             "w": width ,
             "h": height,
             "cor": self.cor_atual,
-            "r": self.rotation_options[self.orient_options[self.orient_index]] ,
+            "r":  self.rotation_options[self.orient_options[self.orient_index]],
             "altura": altura,
             "offset": offset,
             "rect_id": rect_id,
@@ -238,6 +248,7 @@ class FurnitureGrid:
             self.temp_rect = None
         self.rect_start = None
 
+
     def select_object(self, o):
         if o is None:
             return
@@ -245,7 +256,7 @@ class FurnitureGrid:
             self.canvas.itemconfig(self.selected_object["rect_id"], outline="")
         self.selected_object = o
         self.canvas.itemconfig(o["rect_id"], outline="black", width= 2)
-        print(o)
+    
     def get_heigth(self):
         altura = simpledialog.askfloat("Altura do objeto", f"Qual a altura do objeto '{self.tipo_var.get()}'? (cm)", minvalue=0.01, initialvalue=100)
         if altura is None:
@@ -279,7 +290,7 @@ class FurnitureGrid:
         }
         
         for obj in self.objects:
-           
+    
             new_obj = {}
             new_obj["name"] = self.traducoes.get(obj["name"])
             new_obj["z"] = obj["altura"] / 100
@@ -296,19 +307,24 @@ class FurnitureGrid:
                 new_obj["y"] = (((self.rows - obj["y"]) - (obj["h"] /2)) - 1) /10
                 new_obj["w"] = obj["h"] /10
                 new_obj["h"] = obj["w"] /10
+                
             if obj["r"] == 0:
                 new_obj["x"] = ((obj["x"] + (obj["w"] /2))  - 1 ) /10
                 new_obj["y"] = ((self.rows - obj["y"])- obj["h"] - 1) /10
                 new_obj["w"] = obj["w"] / 10
                 new_obj["h"] = obj["h"] /10
+                if new_obj["y"] != export_data["height"]:
+                    new_obj["y"] += 0.1
             if obj["r"] == 270:
                 new_obj["x"] = (obj["x"] + obj["w"] - 1 ) / 10
                 new_obj["y"] = (((self.rows - obj["y"]) - (obj["h"] /2)) - 1) /10
                 new_obj["w"] = obj["h"] /10
                 new_obj["h"] = obj["w"] /10
+                if new_obj["x"] != 0:
+                    new_obj["x"] -= 0.1
             
             export_data["objects"].append(new_obj)
-            #print(export_data)
+            print(export_data)
         try:
          
             with open(EXPORT_PATH, "w") as f:

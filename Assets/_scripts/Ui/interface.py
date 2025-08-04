@@ -176,7 +176,11 @@ class FurnitureGrid:
             return
         row1, col1 = self.rect_start
         row2, col2 = event.y // self.cell_size, event.x // self.cell_size
-
+        if row1 == row2 and col1 == col2:
+            if self.temp_rect:
+                self.canvas.delete(self.temp_rect)
+                self.temp_rect = None
+            return
         r0, r1 = min(row1, row2), max(row1, row2)
         c0, c1 = min(col1, col2), max(col1, col2)
         width, height = c1 - c0 + 1, r1 - r0 + 1
@@ -240,7 +244,7 @@ class FurnitureGrid:
         }
         self.objects.append(obj)
 
-        self.canvas.tag_bind(rect_id, "<Button-3>", lambda e, o=obj: self.select_object(o))
+        self.canvas.tag_bind(rect_id, "<Button-1>", lambda e, o=obj: self.select_object(o))
         self.select_object(obj)
         self.draw_outline(obj=obj)
         if self.temp_rect:

@@ -12,13 +12,13 @@ public class UIManager : MonoBehaviour
     private GameObject _mainMenu;
 
     [SerializeField]
+    private GameObject _gameMenu;
+
+    [SerializeField]
     private Camera _camera;
 
     [SerializeField]
     private GameObject _cameraAxis;
-
-    [SerializeField]
-    private GameObject _usePreviousRoomBtn;
 
     [SerializeField]
     private GameObject cameraPostionSlider;
@@ -30,14 +30,6 @@ public class UIManager : MonoBehaviour
     private void OnEnable()
     {
         string path = Path.Combine(Application.streamingAssetsPath, "room_data_file.json");
-
-        if (!File.Exists(path))
-        {
-            _usePreviousRoomBtn.SetActive(false);
-        } else
-        {
-            _usePreviousRoomBtn.SetActive(true);
-        }
 
         FloorplanManager.OnExecutionStart += disableMainMenu;
         FloorplanManager.OnUpdateRoomScale += setCameraPosition;
@@ -54,10 +46,14 @@ public class UIManager : MonoBehaviour
 
     private void enableMainMenu() {
         _mainMenu.SetActive(true);
+        _gameMenu.SetActive(false);
+
     }
     private void disableMainMenu() 
     {
+        Debug.Log("disable menu");
         _mainMenu.SetActive( false);
+        _gameMenu.SetActive( true);
     }
 
     private void setCameraPosition(float width, float height) {

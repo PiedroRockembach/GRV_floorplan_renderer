@@ -1,8 +1,12 @@
+using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static FloorplanObject;
+using System.Text.Json;
+using Photon.Pun;
 
 public class FloorplanManager : Singleton
 {
@@ -15,11 +19,11 @@ public class FloorplanManager : Singleton
     
     public void CreateFloorplan()
     {
-        string execPath = Path.Combine(Application.dataPath, "_scripts", "UI", "interface.py");
+        string execPath = Path.Combine(Application.streamingAssetsPath, "interface.py");
         var startInfo = new System.Diagnostics.ProcessStartInfo();
         startInfo.FileName = "python";
-        startInfo.Arguments = execPath;
-        startInfo.UseShellExecute = false;
+        startInfo.Arguments = execPath +" " + Path.Combine(Application.persistentDataPath, "floorplanRenderer");
+        startInfo.UseShellExecute = true;
         System.Diagnostics.Process.Start(startInfo);
      
     }

@@ -5,11 +5,16 @@ using UnityEngine;
 [CreateAssetMenu(fileName ="Floorplan", menuName ="ScriptableObjects/FloorplanObject")]
 public class FloorplanObject : ScriptableObject
 {
-    public List<Room> rooms = new();
+    private void OnEnable()
+    {
+        this.rooms = new List<Room>();
+        modelList = new();
+    }
+    public List<Room> rooms;
     public float wallHeight;
     public Material defaultFloorMaterial;
     public Material defaultWallMaterial;
-    public ModelList modelList = new();
+    public ModelList modelList;
     [System.Serializable]
     public class FloorArea
     {

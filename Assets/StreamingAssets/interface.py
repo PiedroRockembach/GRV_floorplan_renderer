@@ -3,8 +3,11 @@ from tkinter import simpledialog, messagebox, filedialog, colorchooser
 import math
 import json
 import os
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-EXPORT_PATH = SCRIPT_DIR
+import sys
+SCRIPT_DIR = os.path.dirname(sys.argv[1])
+EXPORT_PATH = os.path.abspath(os.path.join(SCRIPT_DIR, "room_data_file.json"))
+
+print(EXPORT_PATH)
 class FurnitureGrid:
     def __init__(self, master, largura_cm, comprimento_cm, cell_size=40, cell_cm=10):
         if largura_cm % 10 < 5:

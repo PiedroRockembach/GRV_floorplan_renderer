@@ -17,6 +17,8 @@ public class FloorplanBuilder : MonoBehaviour
     private ModelList modelList;
 
     private GameObject _currentRoom;
+
+    public GameObject CurrentRoom { get{ return _currentRoom; } set { } }
     private void OnEnable()
     {
         FloorplanManager.OnExecutionStart += CreateRoom;
@@ -34,7 +36,8 @@ public class FloorplanBuilder : MonoBehaviour
     public void CreateRoom()
     {
         
-        string path = Path.Combine(Application.streamingAssetsPath, "room_data_file.json");
+        string path = Path.Combine(Application.persistentDataPath, "room_data_file.json");
+        Debug.Log(path);
         
         if (!File.Exists(path))
         {
@@ -109,7 +112,7 @@ public class FloorplanBuilder : MonoBehaviour
         }
     }
 
-    private void ReloadRoom()
+    public void ReloadRoom()
     {
         DestroyRoom();
         CreateRoom();

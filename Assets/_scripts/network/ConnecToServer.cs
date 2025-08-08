@@ -9,7 +9,7 @@ public class ConnecToServer : MonoBehaviourPunCallbacks
     [SerializeField]
     private TMP_InputField roomName;
 
-    public void connect()
+    public void connectToMaster()
     {
        /* if (roomName == null | roomName.text == "")
         {
@@ -17,7 +17,6 @@ public class ConnecToServer : MonoBehaviourPunCallbacks
         }*/
         PhotonNetwork.ConnectUsingSettings();
     }
-
     public override void OnConnectedToMaster()
     {
         PhotonNetwork.JoinLobby();

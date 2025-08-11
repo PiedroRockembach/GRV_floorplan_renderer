@@ -606,7 +606,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Button
+  m_text: Conectar
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -633,10 +633,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
+  m_fontSize: 18
   m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -729,7 +729,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bf938b5e4f406e4d938e81b483e1c9d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  roomName: {fileID: 822110493}
   _menu: {fileID: 2005948454}
   _camera: {fileID: 22629309}
 --- !u!114 &394323402
@@ -893,7 +892,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &822110492
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2577,7 +2576,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 50, y: -64.6}
+  m_AnchoredPosition: {x: 50, y: -33.3}
   m_SizeDelta: {x: 75.473, y: 18.947}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1982245485
@@ -2711,8 +2710,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -610.95, y: -15.34}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -610.95, y: -16.11688}
+  m_SizeDelta: {x: 100, y: 59.2518}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2005948456
 MonoBehaviour:

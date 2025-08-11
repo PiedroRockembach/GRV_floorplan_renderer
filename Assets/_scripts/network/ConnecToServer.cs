@@ -6,8 +6,7 @@ using Photon.Realtime;
 using TMPro;
 public class ConnecToServer : MonoBehaviourPunCallbacks
 {
-    [SerializeField]
-    private TMP_InputField roomName;
+    public static string roomName = "floorplan_room";
 
     public void connectToMaster()
     {
@@ -25,7 +24,7 @@ public class ConnecToServer : MonoBehaviourPunCallbacks
     public override void OnJoinedLobby()
     {
         Debug.Log("connected to server");
-        CreateRoom(roomName.text);
+        CreateRoom(roomName);
     }
 
     public void CreateRoom(string roomName)
@@ -44,7 +43,7 @@ public class ConnecToServer : MonoBehaviourPunCallbacks
     }
     public void JoinRoom()
     {
-        PhotonNetwork.JoinRoom(roomName.text);
+        PhotonNetwork.JoinRoom(roomName);
     }
     public override void OnJoinedRoom()
     {

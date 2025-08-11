@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using static FloorplanObject;
-using System.Text.Json;
 using Photon.Pun;
 
 public class FloorplanManager : Singleton

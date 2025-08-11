@@ -8,9 +8,7 @@ using TMPro;
 
 public class ConnectAndJoin : MonoBehaviourPunCallbacks
 {
-    // Start is called before the first frame update
-    [SerializeField]
-    public TMP_InputField roomName;
+    public static string roomName = "floorplan_room";
 
     [SerializeField]
     public GameObject _menu;
@@ -32,7 +30,7 @@ public class ConnectAndJoin : MonoBehaviourPunCallbacks
     {
         Debug.Log("juntou ao lobby");
         try {
-            PhotonNetwork.JoinRoom(roomName.text);
+            PhotonNetwork.JoinRoom(roomName);
         } catch( Exception e) {
             Debug.LogError(e);
         }
